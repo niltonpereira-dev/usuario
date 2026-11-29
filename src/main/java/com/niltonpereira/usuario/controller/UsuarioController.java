@@ -42,6 +42,12 @@ public class UsuarioController {
     public ResponseEntity<Void> deletePorEmail(@PathVariable String email){
         usuarioService.deleteUsuarioPorEmail(email);
         return ResponseEntity.noContent().build();
-
     }
+
+    @PutMapping
+    public ResponseEntity<UsuarioDTO> atualizarDadosUsuario(@RequestBody UsuarioDTO usuarioDTO,
+                                                            @RequestHeader("Authorization") String token){
+        return ResponseEntity.ok(usuarioService.atualizarDadosUsuario(token, usuarioDTO));
+    }
+
 }
