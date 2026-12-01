@@ -106,4 +106,39 @@ public class UsuarioService {
 
         return usuarioConverter.paraTelefoneDTO(telefoneRepository.save(telefone));
     }
+
+    // Cadastra endereco pelo token jwt
+
+    public EnderecoDTO cadastraEndereco(String token, EnderecoDTO enderecoDTO){
+
+        //pega o token e extrair o email
+        String email = jwtUtil.extractUsername(token.substring(7));
+
+        //busca os dados do usuario, busca pelo id
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Email não localizado " + email));
+
+        // converte o dto e o usuario
+        Endereco endereco = usuarioConverter.paraEnderecoEntity(enderecoDTO, usuario.getId());
+
+        //salva
+        Endereco enderecoEntity = enderecoRepository.save(endereco);
+
+        // e retorna para a controle
+        return usuarioConverter.paraEnderecoDTO(enderecoEntity);
+
+
+    }
+
+    public TelefoneDTO cadastraTelefone(String token, TelefoneDTO telefoneDTO){
+        String email = jwtUtil.extractUsername(token.substring(7));
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Email não localizado " + email));
+
+        Telefone telefone = usuarioConverter.paraTelefoneEntity(telefoneDTO, usuario.getId());
+
+        Telefone telefoneEntity = telefoneRepository.save(telefone);
+
+        return usuarioConverter.paraTelefoneDTO(telefoneEntity);
+    }
 }
