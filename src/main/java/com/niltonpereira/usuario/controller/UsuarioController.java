@@ -1,10 +1,15 @@
 package com.niltonpereira.usuario.controller;
 
 import com.niltonpereira.usuario.business.UsuarioService;
+import com.niltonpereira.usuario.business.ViaCepService;
 import com.niltonpereira.usuario.business.dto.EnderecoDTO;
 import com.niltonpereira.usuario.business.dto.TelefoneDTO;
 import com.niltonpereira.usuario.business.dto.UsuarioDTO;
+import com.niltonpereira.usuario.infrastructure.clients.ViaCepDTO;
 import com.niltonpereira.usuario.infrastructure.security.JwtUtil;
+import com.niltonpereira.usuario.infrastructure.security.SecurityConfig;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,11 +20,14 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/usuario")
+@SecurityRequirement(name = SecurityConfig.SECURITY_SCHEME)
+@Tag(name = "Tarefas", description = "Cadastra tarefas de usuários")
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+    private final ViaCepService viaCepService;
 
     @PostMapping
     public ResponseEntity<UsuarioDTO> salvarUsuario(@RequestBody UsuarioDTO usuarioDTO){
@@ -77,6 +85,12 @@ public class UsuarioController {
                                                         @RequestHeader("Authorization") String token){
 
         return ResponseEntity.ok(usuarioService.cadastraTelefone(token, telefoneDTO));
+    }
+
+
+    @GetMapping("/endereco/{cep}")
+    public ResponseEntity<ViaCepDTO> buscarDadosEndereco(@PathVariable String cep){
+        return ResponseEntity.ok(viaCepService.buscarDadosEndereco(cep));
     }
 
 }
